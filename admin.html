@@ -3,25 +3,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
 <title>86AutoPro Admin</title>
 
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}
 body{background:#0b0b0b;color:white;display:flex;justify-content:center;min-height:100vh;padding:20px}
 .card{width:100%;max-width:500px;background:#151515;padding:25px;border-radius:20px;border:1px solid #333;height:max-content}
+.card[hidden]{display:none}
 h1{text-align:center;margin-bottom:25px}
 input:not([type=checkbox]),select{width:100%;padding:14px;margin-bottom:15px;border:0;border-radius:10px;background:#222;color:white}
 button{width:100%;padding:14px;border:0;border-radius:10px;background:#ff8a00;color:white;font-weight:bold;cursor:pointer;margin:5px 0}
 button:disabled{opacity:.5;cursor:not-allowed}
+button.notify{background:#F00018}
+button.ghost{background:#333}
 .car-item{background:#222;padding:15px;border-radius:12px;margin-top:12px;overflow-wrap:anywhere}
-#message{margin-top:15px;overflow-wrap:anywhere}
+#message,#loginMessage{margin-top:15px;overflow-wrap:anywhere}
 .assoc{display:flex;align-items:center;gap:10px;margin:10px 0 15px}
 .assoc input{width:20px;height:20px}
 .small{font-size:13px;color:#bbb;margin-bottom:10px}
+.panel{background:#1b1b1b;border:1px solid #F00018;border-radius:14px;padding:16px;margin-top:22px}
+.panel h2{margin:0 0 6px;font-size:18px}
 </style>
 </head>
 <body>
-<div class="card">
+
+<!-- LOGIN (only the admin account can get past this) -->
+<div class="card" id="loginCard" hidden>
+  <h1>Admin Login</h1>
+  <input id="loginEmail" type="email" placeholder="Admin email" autocomplete="username">
+  <input id="loginPassword" type="password" placeholder="Password" autocomplete="current-password">
+  <button id="loginButton" type="button">Login</button>
+  <div id="loginMessage" role="status"></div>
+</div>
+
+<!-- ADMIN PANEL -->
+<div class="card" id="adminCard" hidden>
 <h1>86AutoPro Admin</h1>
 
 <input id="name" placeholder="Car Name">
@@ -60,9 +77,19 @@ Associated Company Car
 
 <button id="addButton" type="button">Add Car</button>
 
+<div class="panel">
+  <h2>🔔 Send notification instantly</h2>
+  <p class="small">Goes to everyone who turned notifications on. Write your own message here, or use the "Notify now" button under any car below.</p>
+  <input id="notifTitle" placeholder="Title (e.g. 🔥 Big update!)" maxlength="60">
+  <input id="notifBody" placeholder="Message" maxlength="150">
+  <button id="notifyCustomButton" class="notify" type="button">Send custom notification</button>
+</div>
+
 <h2 style="margin-top:25px">Cars</h2>
 <div id="carsList"></div>
 <div id="message" role="status"></div>
+
+<button id="logoutButton" class="ghost" type="button" style="margin-top:25px">Log out</button>
 </div>
 
 <script type="module">
@@ -84,6 +111,67 @@ const el = id => document.getElementById(id);
 const message = text => {
   el("message").textContent = text;
 };
+
+/* ---------- Login ---------- */
+let loggedIn = false;
+
+function showApp(session) {
+  const nowIn = !!session;
+  el("loginCard").hidden = nowIn;
+  el("adminCard").hidden = !nowIn;
+  if (nowIn && !loggedIn) loadCars();
+  loggedIn = nowIn;
+}
+
+el("loginButton").addEventListener("click", async () => {
+  const email = el("loginEmail").value.trim();
+  const password = el("loginPassword").value;
+  if (!email || !password) { el("loginMessage").textContent = "Enter your email and password."; return; }
+  el("loginButton").disabled = true;
+  el("loginMessage").textContent = "Logging in...";
+  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  el("loginButton").disabled = false;
+  el("loginMessage").textContent = error ? "Login failed: " + error.message : "";
+  if (!error) el("loginPassword").value = "";
+});
+el("loginPassword").addEventListener("keydown", e => { if (e.key === "Enter") el("loginButton").click(); });
+
+el("logoutButton").addEventListener("click", async () => { await supabase.auth.signOut(); });
+
+supabase.auth.onAuthStateChange((_event, session) => showApp(session));
+const { data: { session: firstSession } } = await supabase.auth.getSession();
+showApp(firstSession);
+
+/* ---------- Send notification instantly ---------- */
+async function sendNotification(payload, buttonToLock, what) {
+  if (!confirm(`Send "${what}" to ALL subscribers right now?`)) return;
+  if (buttonToLock) buttonToLock.disabled = true;
+  message("Sending notification...");
+  try {
+    const { data, error } = await supabase.functions.invoke("send-notification", { body: payload });
+    if (error) {
+      let detail = error.message;
+      try { const j = await error.context.json(); if (j?.error) detail = j.error; } catch (_) {}
+      throw new Error(detail);
+    }
+    message(`Notification sent to ${data.sent} of ${data.total} subscribers ✅` +
+      (data.removed ? ` (${data.removed} expired removed)` : "") +
+      (data.failed ? ` (${data.failed} failed)` : ""));
+  } catch (err) {
+    console.error(err);
+    message("Notification failed: " + (err.message || String(err)));
+  } finally {
+    if (buttonToLock) buttonToLock.disabled = false;
+  }
+}
+
+el("notifyCustomButton").addEventListener("click", async () => {
+  const title = el("notifTitle").value.trim();
+  const body = el("notifBody").value.trim();
+  if (!title || !body) { message("Enter a title and a message first."); return; }
+  await sendNotification({ title, body }, el("notifyCustomButton"), title);
+  
+});
 
 el("isAssociated").addEventListener("change", () => {
   el("associatedCompany").disabled = !el("isAssociated").checked;
@@ -123,6 +211,13 @@ async function loadCars() {
       company.textContent = "🏅 " + car.associated_company;
       item.appendChild(company);
     }
+
+    const notifyButton = document.createElement("button");
+    notifyButton.className = "notify";
+    notifyButton.textContent = "🔔 Notify now";
+    notifyButton.onclick = () =>
+      sendNotification({ car_id: car.id }, notifyButton, (car.name || "this car") + " is now available");
+    item.appendChild(notifyButton);
 
     const statusButton = document.createElement("button");
     statusButton.textContent =
@@ -264,7 +359,7 @@ async function uploadCar() {
 
     if (error) throw error;
 
-    message("Car added successfully! ✅");
+    message("Car added successfully! ✅ (Subscribers are notified automatically.)");
 
     el("name").value = "";
     el("price").value = "";
@@ -290,8 +385,6 @@ async function uploadCar() {
 }
 
 el("addButton").addEventListener("click", uploadCar);
-
-loadCars();
 </script>
 </body>
 </html>
