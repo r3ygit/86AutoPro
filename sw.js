@@ -10,8 +10,8 @@ self.addEventListener("push", (event) => {
   const title = data.title || "🚗 New Car Added!";
   const options = {
     body: data.body || "A new car is now available on 86AutoPro.",
-    icon: "launchericon-192x192.png",
-    badge: "launchericon-96x96.png",
+    icon: "noti.png",
+    badge: "noti1.png",
     tag: data.tag || "86autopro-new-car",   // same tag = replaces, never stacks duplicates
     renotify: false,
     data: { url: data.url || "./" },
