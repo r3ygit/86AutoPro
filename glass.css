@@ -1,0 +1,101 @@
+/* ==========================================================
+   86AutoPro — Premium glass layer (loads AFTER brand.css)
+   Brand colours unchanged: #090909 #121212 #191919 #F00018
+   ========================================================== */
+:root{
+  --glass-bg:rgba(25,25,25,.55);
+  --glass-bg-strong:rgba(18,18,18,.72);
+  --glass-border:rgba(255,255,255,.12);
+  --glass-hi:rgba(255,255,255,.18);
+  --glass-blur:blur(22px) saturate(150%);
+  --glass-shadow:0 10px 40px rgba(0,0,0,.45),inset 0 1px 0 var(--glass-hi);
+  --r-lg:28px;--r-md:20px;
+}
+
+/* Soft red light behind everything, so the glass has something to blur */
+body::before{width:720px;height:720px;top:-340px;right:-220px;background:rgba(240,0,24,.20);filter:blur(170px)}
+body::after{content:'';position:fixed;width:620px;height:620px;bottom:-320px;left:-240px;background:rgba(240,0,24,.13);filter:blur(170px);z-index:-1;pointer-events:none}
+
+/* ---- Glass surfaces ---- */
+.nav,.card,.car-card,.panel,.garage,.state,.auth-box,.box{
+  background:var(--glass-bg);
+  -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  border:1px solid var(--glass-border);
+  box-shadow:var(--glass-shadow);
+}
+.nav{background:var(--glass-bg-strong);border-radius:22px;box-shadow:0 8px 32px rgba(0,0,0,.5),inset 0 1px 0 var(--glass-hi),0 0 50px rgba(240,0,24,.07)}
+.card,.panel,.state,.auth-box,.box{border-radius:var(--r-lg)}
+.car-card{border-radius:var(--r-lg);padding:12px}
+.car-card:hover{transform:translateY(-6px);border-color:rgba(240,0,24,.55);box-shadow:0 20px 55px rgba(240,0,24,.18),inset 0 1px 0 var(--glass-hi)}
+.main-car-image{border-radius:20px;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+.garage{border-radius:var(--r-md)}
+.footer{background:rgba(18,18,18,.6);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-top:1px solid var(--glass-border)}
+
+/* ---- Translucent buttons ---- */
+.btn,.buy-btn{
+  background:linear-gradient(180deg,rgba(255,40,60,.92),rgba(240,0,24,.78));
+  border:1px solid rgba(255,255,255,.22);
+  border-radius:999px;
+  box-shadow:0 8px 26px rgba(240,0,24,.35),inset 0 1px 0 rgba(255,255,255,.3);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,background .3s,border-color .3s;
+}
+.btn:hover,.buy-btn:hover{background:linear-gradient(180deg,rgba(255,64,82,.97),rgba(240,0,24,.88));box-shadow:0 12px 36px rgba(240,0,24,.5),inset 0 1px 0 rgba(255,255,255,.35);transform:translateY(-3px)}
+.btn:active,.buy-btn:active{transform:translateY(0) scale(.98)}
+.btn-ghost{background:rgba(255,255,255,.07);border:1px solid var(--glass-border);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.btn-ghost:hover{background:rgba(255,255,255,.13);border-color:rgba(240,0,24,.6);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.pill{background:rgba(255,255,255,.07);border:1px solid var(--glass-border);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.1);transition:.3s cubic-bezier(.2,.8,.2,1)}
+.pill:hover{background:rgba(255,255,255,.12)}
+.pill.active{background:linear-gradient(180deg,rgba(255,40,60,.92),rgba(240,0,24,.78));border-color:rgba(255,255,255,.22)}
+.pill.available,.pill.sold{color:#fff}
+
+/* ---- Inputs ---- */
+input[type=text],input[type=email],input[type=password],input:not([type]),.field,.auth-box input{
+  background:rgba(255,255,255,.06);border:1px solid var(--glass-border);border-radius:18px;
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.25);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+input::placeholder{color:rgba(255,255,255,.45)}
+input:focus,.auth-box input:focus{background:rgba(255,255,255,.09);border-color:rgba(240,0,24,.7);box-shadow:0 0 0 3px rgba(240,0,24,.22)}
+
+/* ---- Badges, hearts ---- */
+.status-badge,.company-badge{border:1px solid rgba(255,255,255,.2);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.available{background:rgba(22,163,74,.78)}
+.sold{background:rgba(240,0,24,.82)}
+.company-badge{background:rgba(9,9,9,.6);border-color:rgba(240,0,24,.7)}
+.wish-btn{background:rgba(9,9,9,.5);border:1px solid var(--glass-border);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 1px 0 rgba(255,255,255,.15)}
+.wish-count{box-shadow:0 2px 10px rgba(240,0,24,.5)}
+.eyebrow{background:rgba(240,0,24,.12);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.msg.ok{background:rgba(22,163,74,.16)}.msg.err{background:rgba(240,0,24,.14)}
+.paid-box,.price-box{background:rgba(255,255,255,.06);border-color:var(--glass-border);border-radius:20px}
+
+/* ---- Notification toggle (added in nav) ---- */
+.notify-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;border:1px solid var(--glass-border);background:rgba(255,255,255,.07);color:#fff;font:600 13px 'Inter',sans-serif;cursor:pointer;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);transition:.3s}
+.notify-btn:hover{background:rgba(255,255,255,.13);border-color:rgba(240,0,24,.6)}
+.notify-btn.on{background:rgba(240,0,24,.2);border-color:rgba(240,0,24,.7)}
+.notify-btn:disabled{opacity:.55;cursor:wait}
+.notify-btn[hidden]{display:none}
+
+/* ---- Smooth entrance for cards ---- */
+@keyframes glassIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.car-card,.card,.panel{animation:glassIn .55s cubic-bezier(.2,.8,.2,1) both}
+
+/* ---- Mobile: lighter blur for speed, bigger tap targets ---- */
+@media(max-width:640px){
+  :root{--glass-blur:blur(14px) saturate(140%)}
+  .car-card{border-radius:22px;padding:9px}
+  .main-car-image{border-radius:16px}
+  .nav{border-radius:18px;padding:8px 12px}
+  .nav-links{gap:10px}
+  .notify-btn{padding:8px 11px}.notify-btn .nb-text{display:none}
+  .btn{padding:13px 22px}
+  .wish-btn,.wl-card .wish-btn{top:16px;left:16px;width:34px;height:34px}
+  .wish-btn svg{width:17px;height:17px}
+  .status-badge{top:16px;right:16px;padding:5px 9px;font-size:10px}
+  .company-badge{top:48px;right:16px;padding:5px 9px;font-size:10px}
+}
+
+/* ---- Fallback: browsers without blur get solid, readable panels ---- */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .nav,.card,.car-card,.panel,.garage,.state,.auth-box,.box,.footer{background:#191919}
+}
+@media(prefers-reduced-motion:reduce){.car-card,.card,.panel{animation:none!important}}

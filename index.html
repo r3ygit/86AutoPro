@@ -12,6 +12,7 @@
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7364774900304796"
      crossorigin="anonymous"></script>
 <link rel="stylesheet" href="assistant.css">
+<link rel="stylesheet" href="glass.css">
 </head>
 <body>
 <div id="loadingScreen" aria-hidden="true">
@@ -62,6 +63,7 @@
   <div class="nav-links">
     <a href="#carsContainer" class="hide-m">Collection</a>
     <a href="https://www.instagram.com/86autopro" target="_blank" class="hide-m">Instagram</a>
+    <button type="button" id="notifyBtn" class="notify-btn" hidden aria-pressed="false">🔕 <span class="nb-text">Enable notifications</span></button>
     <a href="wishlist.html" id="wishLink" aria-label="Wishlist">♥ <span class="hide-m">Wishlist</span><span class="wish-count" id="wishCount"></span></a>
     <a href="login.html" id="accountLink">Login</a>
     <a href="cart.html" id="cartCount" class="btn" style="padding:10px 18px">🛒 View Cart</a>
@@ -283,6 +285,7 @@ if ("serviceWorker" in navigator) {
   });
 }
 </script>
+<script type="module" src="push.js"></script>
 <script src="assistant-data.js" defer></script>
 <script src="assistant.js" defer></script>
 </body>
