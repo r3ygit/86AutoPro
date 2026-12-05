@@ -19,6 +19,7 @@
 .unavail{aspect-ratio:9/16;display:grid;place-items:center;text-align:center;background:var(--bg2);border-radius:16px;margin-bottom:14px;color:var(--mut);padding:20px;font-size:14px;line-height:1.5}
 .btn-row{display:flex;gap:8px}.btn-row .btn{flex:1}
 </style>
+<link rel="stylesheet" href="assistant.css">
 </head>
 <body>
 <nav class="nav">
@@ -160,5 +161,7 @@ window.addEventListener("pageshow", (e) => { if(e.persisted) load(); });
 updateCartCount();
 load();
 </script>
+<script src="assistant-data.js" defer></script>
+<script src="assistant.js" defer></script>
 </body>
 </html>
