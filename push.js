@@ -3,7 +3,7 @@
 
 const SUPABASE_URL = "https://pcpzktqktjamtyrekwid.supabase.co";
 const SUPABASE_KEY = "sb_publishable_XPgXVzuaPDgK9iKZgGOIVg_SpiwcwuO";
-const VAPID_PUBLIC_KEY = "PASTE_YOUR_VAPID_PUBLIC_KEY_HERE";   // <-- Step 2 of the setup guide
+const VAPID_PUBLIC_KEY = "BN5nwJYMPLyAP2MoCJeeUWxzwAZvqUHkBTLtKb_FcCNhxULpMR9LqebG7NRQZRuc_2M5M58oCsRknfs5q0u7S6s";   // <-- Step 2 of the setup guide
 
 const btn = document.getElementById("notifyBtn");
 const supported = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
